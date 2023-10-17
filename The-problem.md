@@ -61,7 +61,7 @@ Situations that are better served by a containerized solution, in particular, si
 * [yarn](https://yarnpkg.com)
 * [nix](https://nixos.org)
 
-# Customer Segments
+# Users
 
 As per the user stories:
 
