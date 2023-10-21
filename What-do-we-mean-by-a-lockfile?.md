@@ -95,7 +95,7 @@ Here is the information we need in a lockfile:
 * the information to tell if the `requirements` are satisfied by the lockfile, so we need access to package names and versions, and for url-based requirements a link from the name to the requirement url;
 * ability to check if the environment and the lock file are in sync. 
 
-Note: I tried out using `conda-lock` to generate lock files at one point and had enough issues with it (see [[Why not use conda-lock]]) that we realized we needed to do this ourselves to get the pip/conda interaction right, especially since we're allowing editable installs and going for practical reproducibility.
+Note: I tried out using `conda-lock` to generate lock files at one point and had enough issues with it (see [[Why not use conda-lock?]]) that we realized we needed to do this ourselves to get the pip/conda interaction right, especially since we're allowing editable installs and going for practical reproducibility.
 
 ## What's installed in a `conda` environment?
 `conda list` gives us a couple of different options:
