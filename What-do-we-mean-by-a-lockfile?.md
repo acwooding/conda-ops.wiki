@@ -356,3 +356,48 @@ The `conda-lock` file also tracks `optional` and `dependencies`, I suppose so th
 It feels a bit like reinventing the wheel by re-creating almost the exact same lockfile as `conda-lock`. It would have been nice it was useable. 
 
 Along with a separate lookup to keep track of which url-based requirements resolve to which package names. 
+
+## On integrating pip
+
+On the challenges of using conda+pip: https://www.anaconda.com/blog/using-pip-in-a-conda-environment, although we accept that this is a necessary evil.
+* Is pip+conda interoperability still experimental? [It was introduced in 4.6.0](https://docs.conda.io/projects/conda/en/latest/user-guide/configuration/pip-interoperability.html) It's still by default off and I'm using conda 23.3.1. It looks like it's still experimental and not on the conda priority list. It's worth playing with to understanding what it can and can't do better. In the .condarc it looks like this: `conda config --set pip_interop_enabled True` but we'll want the environment variable override version of this. 
+* Here are some conda+pip discussions on the conda forum: https://conda.discourse.group/t/defining-and-documenting-how-pip-should-interact-with-conda-environments/200
+
+Open question:
+* Do we go back and forth with conda+pip each time, or do we resolve from scratch and end with pip every time? (as still recommended by conda)
+
+#### Creating the pip lock file
+Given that we're going to use it, here's a reasonable option to try for creating a lock file.
+
+How to make the pip lock file:
+![PEP 665 – A file format to list Python dependencies for reproducibility of an application  peps python org](https://github.com/acwooding/conda-ops/assets/36967030/3e7bf01d-863c-4fb3-afb8-e8d46165f3c8)
+
+This is nice, but it requires using the `pip-compile` part of `pip-tools` as the pip solver and to generate hashes. I have NO idea if `pip-tools` recognizes and works with conda environments or just `venv`. If only `venv`, then we likely have to modify it to work with a conda environment. I don't think `conda run pip install` does dry runs, so we can't exactly run the solver to generate a lock file first and then do it. 
+
+Would `conda run pip-compile --generate-hashes` work to keep `pip-compile` in the conda environment?
+
+Seems like YES! As long as `pip-tools` is installed in the conda environment.
+
+* example using conda+pip-tools: https://towardsdatascience.com/setting-up-an-environment-for-machine-learning-with-conda-pip-tools-9e163cb13b92
+* Here's an example using mamba+pip-tools: https://ricardoanderegg.com/posts/python-manage-environments-with-mamba-pip-tools/#:~:text=Use%20whatever%20you%20want%20to,pip%20install%20in%20our%20Dockerfile.
+
+The main issue here will be that we want to support sdists and editable installs which `pip-tools` does not support at this point. `poetry` however does support them, so that's probably the way to go.
+
+Another option is to do what `conda-lock` does and use `poetry` which does handle sdists and all sorts of other muckery which the `pip-tools` based example above does not cover. We take a look at sdists a bit more below.
+
+#### References: 
+* [pip-secure-install](https://github.com/marketplace/actions/pip-secure-install)
+* [Secure by design section on PEP 665](https://peps.python.org/pep-0665/#secure-by-design)
+
+#### Question: How to handle sdists? 
+
+A comment from PEP 665:
+
+> It should be noted, though, that this PEP is not stop an out-of-band solution from being developed to be used in conjunction with this PEP. Building wheel files from sdists and shipping them with code upon deployment so they can be included in the lock file is one option. Another is to use a requirements file just for sdists and source trees, then relying on a lock file for all wheels.
+
+Here's the extended conversation on sdists and source trees related to PEP 665: 
+* https://discuss.python.org/t/supporting-sdists-and-source-trees-in-pep-665/11869/
+* On sdist reproducibility: https://discuss.python.org/t/how-should-a-lockfile-pep-665-successor-look-like/17690/62
+The official take on why PEP 665 was rejected. Worth noting that the main reason was that it didn't have a clear user story around what a "lockfile" meant and who/what it was for in this context. Worth considering for how we frame our use of the term lockfile and reproducibility: https://discuss.python.org/t/how-should-a-lockfile-pep-665-successor-look-like/17690/10
+
+For us, we want *practical reproducibility*, not exact reproducibility. We need and want sdists support and installation of editable modules, so we're ok with losing some of the reproducibility, especially when it comes to reproducible builds. We want reproducible installation, and round-tripping should be exact on the same architecture when there are only conda packages, pip installs from wheels and  python-only sdists.
