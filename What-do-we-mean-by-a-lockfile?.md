@@ -81,7 +81,7 @@ WARNING: Using environment lock files (*.yml) does NOT guarantee that generated 
 
 We probably need to make a human-readable lockfile (possibly an interchangeable format to conda-lock? or poetry?) and similarly create an explicit file at run-time from the lockfile when installing packages. 
 
-# The different flavours of formats and the glue between them
+### The different flavours of formats and the glue between them
 
 For now, we use a modified version of the `environment.yml` format for the requirements file. This gives us either:
 * a name and version specification or 
