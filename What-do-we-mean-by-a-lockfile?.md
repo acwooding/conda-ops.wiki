@@ -401,3 +401,22 @@ Here's the extended conversation on sdists and source trees related to PEP 665:
 The official take on why PEP 665 was rejected. Worth noting that the main reason was that it didn't have a clear user story around what a "lockfile" meant and who/what it was for in this context. Worth considering for how we frame our use of the term lockfile and reproducibility: https://discuss.python.org/t/how-should-a-lockfile-pep-665-successor-look-like/17690/10
 
 For us, we want *practical reproducibility*, not exact reproducibility. We need and want sdists support and installation of editable modules, so we're ok with losing some of the reproducibility, especially when it comes to reproducible builds. We want reproducible installation, and round-tripping should be exact on the same architecture when there are only conda packages, pip installs from wheels and  python-only sdists.
+
+## Where does conda store what it has installed?
+
+For conda packages, we can find them in `$env_prefix/conda_meta`. There is a json file for every package that includes:
+* `name`
+* `platform`
+* `build`
+* `build_number`
+* `depends`
+* `constrains`
+* `channel`
+* `url`
+* `timestamp`
+* `version`
+and more... basically anything that goes into conda list
+
+It does something more intricate to find out about other installed packages using  `_load_site_packages` in `conda.core.prefix_data` https://github.com/conda/conda/blob/main/conda/core/prefix_data.py#L250
+
+Also, if you install via pip in a running python process, you won't be able to access changes to the pip part of the environment. Need to use a new python process for that. 
