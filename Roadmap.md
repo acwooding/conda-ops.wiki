@@ -1,0 +1,27 @@
+## Significant Features
+
+### Environment Staging
+Currently lockfile generation always happens on a fresh environment and installs packages in order specified by the `channels` section of the `environment.yaml`. It then add `pip` based requirements.
+
+The environment is then updated or (re-)created (depending on if there are things in the environment that aren't in the lockfile). 
+
+This can be cumbersome and slower than we need it to be. Once `pip` is being used on top of `conda` this is the only way to ensure that environments won't break. However, if no `pip` is being used, then uninstalling from the environment could be an option that we can manage through a staging process, so instead of a fresh environment, use the existing environment and modify it accordingly. 
+
+I'd eventually like to figure out if we can do some staging with pip as well, but I won't ask for that in the first go. 
+
+### Multiple Environments
+`conda-ops` only manages one environment per project. We want to be able to handle multiple environments per project. Because it's easy to delete and re-install from the lockfile, the cost of having a lot of conda environments goes way down. We want it to be able to handle `dev` and `test` environments as a super-set of the usual environment, and also give the option for other custom environments (e.g. different python versions and so forth)
+
+
+## Clean Up/Technical Debt
+
+### Improve path handling of requirements
+#### Fixing the API/CLI for `.` and `..` 
+`conda ops install/add -e path` adds the line `-e path` to the requirements file (similarly for `--pip` without the `-e` in the file). When `conda ops sync` runs, it resolves `path` from where you ran the `conda ops sync` command. We need to decide how to resolve `path`. The basic solution should probably be resolving it from the location of the requirements file if using `conda ops add`, but if using `conda ops install` it makes since to resolve from the location of the `conda ops install` command and to update the requirements file accordingly. 
+
+#### Fixing handling of paths that are **not** relative to the `project_dir`
+We don't want to check in anything to git that is not shareable. Suppose I `conda ops install absolute_path`. This is not shareable across machines. We'll want to store this `absolute_path` in a local lookup and have a way to easily create a local lookup when on a new machine (I.e. when the lookup value is missing). 
+
+#### Streaming pip output
+We capture and don't stream this because I was redirecting the output to parse it instead of using `--report` at one time in the past. This was obviously not ideal and fragile, and admittedly `--report` is still experimental so its API may change under us at any time. Notwithstanding all this, we don't need to capture the output anymore. Streaming the output would be desirable since you can see what's going on and that things are still working.
+
