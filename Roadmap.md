@@ -1,4 +1,4 @@
-## Significant Features
+## Features
 
 ### Environment Staging
 Currently lockfile generation always happens on a fresh environment and installs packages in order specified by the `channels` section of the `environment.yaml`. It then add `pip` based requirements.
@@ -12,6 +12,11 @@ I'd eventually like to figure out if we can do some staging with pip as well, bu
 ### Multiple Environments
 `conda-ops` only manages one environment per project. We want to be able to handle multiple environments per project. Because it's easy to delete and re-install from the lockfile, the cost of having a lot of conda environments goes way down. We want it to be able to handle `dev` and `test` environments as a super-set of the usual environment, and also give the option for other custom environments (e.g. different python versions and so forth)
 
+### `conda ops import -f location/of/requirements/file`
+Or even possibly `conda ops import -p location/of/another/conda-ops/project`. I'm not sure if this should be a replacement of `conda ops init` or something that you do one step after it. This would let you import a requirements file (or wholesale import the conda-ops settings and configuration but update the name and/or prefix accordingly) to the new project.
+
+### Use a cookie-cutter to give it a project structure
+Like poetry, we can include a default minimal project structure. But maybe you want to use your own template. We may want to use a cookie-cutter at init for this (optionally, because otherwise cookie-cutter becomes a dependancy). This will let us merge `conda-ops` with `easydata` nicely.
 
 ## Clean Up/Technical Debt
 
