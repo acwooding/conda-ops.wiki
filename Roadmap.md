@@ -30,3 +30,5 @@ We don't want to check in anything to git that is not shareable. Suppose I `cond
 #### Streaming pip output
 We capture and don't stream this because I was redirecting the output to parse it instead of using `--report` at one time in the past. This was obviously not ideal and fragile, and admittedly `--report` is still experimental so its API may change under us at any time. Notwithstanding all this, we don't need to capture the output anymore. Streaming the output would be desirable since you can see what's going on and that things are still working.
 
+#### Stop using files for managing intermediate environments
+Since I borrowed from easydata when starting this, I use the `split_requirements.py` code out of the box at first. In `easydata` we used a `Makefile` to managed the installation steps so we needed these files at each stage. We don't need these intermediate requirements files for `conda-ops`. Similarly, there are temporary files that get used for lockfile generation. These should probably get packaged up into requirements/lockfile handling objects instead (and have them optionally be written out if troubleshooting is necessary). 
