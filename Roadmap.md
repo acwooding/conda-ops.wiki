@@ -27,8 +27,14 @@ Like poetry, we can include a default minimal project structure. But maybe you w
 #### Fixing handling of paths that are **not** relative to the `project_dir`
 We don't want to check in anything to git that is not shareable. Suppose I `conda ops install absolute_path`. This is not shareable across machines. We'll want to store this `absolute_path` in a local lookup and have a way to easily create a local lookup when on a new machine (I.e. when the lookup value is missing). 
 
-#### Streaming pip output
+### Streaming pip output
 We capture and don't stream this because I was redirecting the output to parse it instead of using `--report` at one time in the past. This was obviously not ideal and fragile, and admittedly `--report` is still experimental so its API may change under us at any time. Notwithstanding all this, we don't need to capture the output anymore. Streaming the output would be desirable since you can see what's going on and that things are still working.
 
-#### Stop using files for managing intermediate environments
+### Stop using files for managing intermediate environments
 Since I borrowed from easydata when starting this, I use the `split_requirements.py` code out of the box at first. In `easydata` we used a `Makefile` to managed the installation steps so we needed these files at each stage. We don't need these intermediate requirements files for `conda-ops`. Similarly, there are temporary files that get used for lockfile generation. These should probably get packaged up into requirements/lockfile handling objects instead (and have them optionally be written out if troubleshooting is necessary). 
+
+### Log handling
+`conda` catches and duplicate `ERROR` and now `WARNING` level messages. Decide how we want to integrate our logging with `conda` (and how dependant on it we want to be). If we disable the conda logger, then we don't get the output if something goes wrong in a conda call (which we need). If we only use their logger, then we lose some control and have to worry about backwards compatibility if something breaks. 
+
+### Handling new conda config settings
+We track all of the conda config settings so we can see what's new and add them if needed. The problem with how we currently do this is that `conda` doesn't handle version upgrades to its .condarc files gracefully. That is, `.condarc` files are not backwards compatible and `conda` will barf on an unrecognized key. This makes it hard to track new channel or solver config settings without making things break from a friend who is running an older version of conda. Decide what to do here and how to handle this. Also, while config keys used to be pretty stable, lately they've been adding new config keys at nearly every conda version update.
